@@ -6,7 +6,7 @@
  * Empty lists are shown on the site as [TODO].
  */
 import { bigIdea, challenge, essentialQuestion, closingLine } from './site';
-import { guidingQuestions, activities, resources, headline } from './investigate';
+import { guidingQuestions, activityCards, headline } from './investigate';
 
 export const engage = {
   bigIdea,
@@ -25,11 +25,16 @@ export const engage = {
 export const investigate = {
   quote: closingLine,
   /** Plan-level Guiding Questions of the Investigate report (Table 1.6). */
-  guidingQuestions: guidingQuestions.slice(0, 6).map((g) => g.q),
-  /** 24 guiding activities across the five CBL types (Part 4). */
-  activities: activities.map((a) => `${a.count} ${a.type.toLowerCase()} — ${a.examples}`),
-  /** Guiding resources, by CBL type (Part 4). */
-  resources: resources.map((r) => `${r.type}: ${r.examples}`),
+  guidingQuestions: guidingQuestions.map((g) => `${g.code} — ${g.q}`),
+  /** One activity card per guiding question (Chapter 4). */
+  activities: activityCards.map((a) => `${a.q} · ${a.type} — ${a.activity}`),
+  /** Shared toolkit (Chapter 4). */
+  resources: [
+    'Papers: arXiv, Google Scholar, Semantic Scholar',
+    'Models, code and datasets: Hugging Face, GitHub',
+    'Free GPUs: Google Colab, Kaggle',
+    'A common test set: three consenting volunteers, in Arabic and French',
+  ],
   /** Synthesis (Part 6). */
   synthesis: headline as string | null,
 };

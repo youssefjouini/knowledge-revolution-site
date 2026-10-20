@@ -8,7 +8,7 @@ coverAlt: "A glowing shield with a gold check mark at its centre, surrounded by 
 excerpt: "A professor's face and voice are biometric data, and emotion recognition is banned in schools. Here are the rules our avatars will follow."
 ---
 
-The biggest ethical risk of our project is not a wrong fact. It is a convincing face saying it. An avatar with a real professor's voice makes errors, bias and over-reliance more persuasive. That is why Part 5 of our Investigate report — the legal, ethical and market study by Youssef — matters as much as the technology.
+The biggest ethical risk of our project is not a wrong fact. It is a convincing face saying it. An avatar with a real professor's voice makes errors, bias and over-reliance more persuasive. That is why the legal, ethical and market study of our Investigate report, led by Youssef, matters as much as the technology.
 
 ## Six rules that shape the solution
 
@@ -26,7 +26,7 @@ The biggest ethical risk of our project is not a wrong fact. It is a convincing 
 
 ## What the evidence says about trust
 
-Only 46% of people say they trust AI. In one survey, 62% of computing students said they would not trust AI-presented videos as much as recorded ones. And in our own testing, an avatar using Albert Einstein's face was created on a commercial platform without a single authorisation step.
+Only 46% of people say they trust AI. In one survey, 62% of computing students said they would not trust AI-presented videos as much as recorded ones. And in our own testing, D-ID accepted an avatar with Albert Einstein's face without a single authorisation step — Anam was the only tool that refused it.
 
 ## Our difference
 
