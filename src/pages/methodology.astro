@@ -3,145 +3,90 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import SectionTitle from '@/components/ui/SectionTitle.astro';
 import Icon from '@/components/ui/Icon.astro';
-import Todo from '@/components/ui/Todo.astro';
+import PipelineExplorer from '@/components/features/PipelineExplorer.astro';
+import LiveCallBreakdown from '@/components/features/LiveCallBreakdown.astro';
+import SpeedVsAccuracy from '@/components/features/SpeedVsAccuracy.astro';
+import { hero, responsiblePrinciples } from '@/data/methodology';
 import {
-  pipelineInput,
-  pipelineOutput,
-  pipelineSteps,
-  models,
-  datasets,
-  metrics,
-  knownFacts,
-  responsiblePrinciples,
-} from '@/data/methodology';
+  product,
+  aiAgent,
+  licences,
+  licenceCount,
+  responsibleBuilt,
+  plannedVsBuilt,
+  notBuilt,
+  nextSteps,
+} from '@/data/act';
 
-/** Set to false to publish the page. */
-const comingSoon = true;
-
-const nodes = [
-  { ...pipelineInput, kind: 'io' as const, tech: undefined },
-  ...pipelineSteps.map((s) => ({ ...s, icon: s.icon ?? 'cpu', kind: 'step' as const })),
-  { ...pipelineOutput, kind: 'io' as const, tech: undefined },
-];
+const licenceStyle = (l: string) =>
+  l === 'grey zone' ? 'border-coral/60 bg-coral/10 text-coral' : l.startsWith('own') ? 'border-gold/50 bg-gold/10 text-gold' : 'border-white/15 text-ink';
 ---
-<BaseLayout title="AI & Methodology" description="How The Knowledge Revolution works: from a student's question to a talking 3D avatar — pipeline, models, datasets and metrics.">
-  <!-- The page is ready but not published yet: content blurred, "Coming soon" card on top.
-       To reveal it, set `comingSoon = false` at the top of this file. -->
-  <div class="relative">
-    <div class:list={[comingSoon && 'coming-soon-blur']} inert={comingSoon} aria-hidden={comingSoon ? 'true' : undefined}>
-  <PageHeader
-    eyebrow="AI & methodology"
-    title="From a question"
-    accent="to a face-to-face answer."
-    lead="A deep learning, multimodal, generative AI system. The technical pipeline is being designed during the Investigate phase — this page grows with it."
-  />
-
-  <!-- What we know -->
-  <section class="container-page pb-24">
-    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      {knownFacts.map((f) => (
-        <li class="glass p-6" data-reveal data-tilt>
-          <Icon name={f.icon} class="mb-4 size-7 text-cyan" />
-          <h2 class="font-display text-xl text-ink">{f.title}</h2>
-          <p class="mt-2 text-sm text-mist">{f.text}</p>
-        </li>
+<BaseLayout title="AI & Methodology" description="How BEAI Studio works: four uploads, a trust gate, a six-step factory and two products — Clone Myself and a live AI Agent. Figures, licences and what we built.">
+  <PageHeader eyebrow={hero.eyebrow} title={hero.title} accent={hero.accent} lead={hero.lead}>
+    <ul class="mt-8 flex flex-wrap gap-3" data-reveal>
+      {product.guarantees.map((g) => (
+        <li class="chip !border-gold/40 !text-gold"><Icon name="check" class="size-3.5" strokeWidth={2.5} /> {g}</li>
       ))}
     </ul>
+  </PageHeader>
+
+  <!-- ============ Pipeline ============ -->
+  <section id="pipeline" class="scroll-mt-24 border-y border-white/6 bg-night/40 py-24 md:py-32">
+    <div class="container-page">
+      <SectionTitle eyebrow="The pipeline we built" title="Four inputs, one gate," accent="six steps, two products." lead={product.summary} center />
+      <PipelineExplorer />
+    </div>
   </section>
 
-  <!-- Pipeline -->
-  <section class="border-y border-white/6 bg-night/40 py-24 md:py-32">
+  <!-- ============ Live call ============ -->
+  <section id="live-call" class="container-page scroll-mt-24 py-24 md:py-32">
+    <SectionTitle eyebrow={`${aiAgent.name} · ${aiAgent.kind}`} title="Live call:" accent="where the time goes." lead={`A student asks a spoken question; the avatar gives a ${aiAgent.out}. The first reaction is instant — the complete answer is not.`} />
+
+    <LiveCallBreakdown />
+  </section>
+
+  <!-- ============ Speed or accuracy ============ -->
+  <section id="speed-or-accuracy" class="container-page scroll-mt-24 pb-24 md:pb-32">
+    <SectionTitle eyebrow="Speed or accuracy" title="The same three questions," accent="asked both ways." />
+    <SpeedVsAccuracy />
+  </section>
+
+  <!-- ============ Licences ============ -->
+  <section id="licences" class="scroll-mt-24 border-y border-white/6 bg-night/40 py-24 md:py-32">
     <div class="container-page">
-      <SectionTitle eyebrow="The pipeline" title="Step by step," accent="how an avatar answers." center />
-
-      <ol id="pipeline" class="relative mx-auto max-w-3xl">
-        <div class="absolute top-8 bottom-8 left-8 w-px bg-white/10 md:left-1/2" aria-hidden="true">
-          <div data-draw class="absolute inset-0 origin-top bg-gradient-to-b from-cyan via-gold to-cyan shadow-[0_0_12px_rgb(92_225_230/0.8)]"></div>
-        </div>
-
-        {nodes.map((n, i) => (
-          <Fragment>
-            <li class="pipe-step relative mb-10 grid grid-cols-[4rem_1fr] items-center gap-5 md:grid-cols-[1fr_4rem_1fr]" data-pipe-step>
-              <span class:list={['pipe-dot relative z-10 flex size-16 items-center justify-center rounded-2xl border bg-navy md:col-start-2', n.kind === 'io' ? 'border-gold/60 text-gold' : 'border-cyan/50 text-cyan']}>
-                <Icon name={n.icon} class="size-7" />
-              </span>
-              <div class:list={['glass p-5 md:row-start-1', i % 2 ? 'md:col-start-3' : 'md:col-start-1 md:text-right']}>
-                <p class="font-label text-[0.68rem] font-semibold tracking-[0.2em] text-mist uppercase">
-                  {i === 0 ? 'Input' : i === nodes.length - 1 ? 'Output' : `Step ${i}`}
-                </p>
-                <h3 class="mt-1 font-display text-xl text-ink">{n.title}</h3>
-                <p class="mt-1 text-sm text-mist">{n.text}</p>
-                {n.tech && <p class="mt-2 font-label text-xs text-cyan">{n.tech}</p>}
-              </div>
-            </li>
-
-            {i === 0 && pipelineSteps.length === 0 && (
-              <li class="pipe-step relative mb-10 grid grid-cols-[4rem_1fr] items-center gap-5 md:grid-cols-[1fr_4rem_1fr]" data-pipe-step>
-                <span class="pipe-dot relative z-10 flex size-16 items-center justify-center rounded-2xl border border-dashed border-gold/60 bg-navy text-gold md:col-start-2">
-                  <Icon name="hourglass" class="size-7" />
-                </span>
-                <div class="rounded-3xl border border-dashed border-gold/50 bg-gold/5 p-5 md:col-start-3 md:row-start-1">
-                  <p class="font-label text-[0.68rem] font-semibold tracking-[0.2em] text-gold uppercase">Under investigation</p>
-                  <h3 class="mt-1 font-display text-xl text-ink">The processing steps</h3>
-                  <p class="mt-1 text-sm text-mist">Everything that happens between the question and the avatar's answer is being designed now, during the Investigate phase.</p>
-                  <div class="mt-3"><Todo>Pipeline steps — src/data/methodology.ts</Todo></div>
-                </div>
-              </li>
+      <SectionTitle eyebrow="Licences" title="Component" accent="by component." lead={`${licenceCount} components checked one by one, module by module. GFPGAN is a grey zone.`} />
+      <div class="glass overflow-x-auto p-2 md:p-4" data-reveal>
+        <table class="w-full min-w-[32rem] border-collapse text-sm">
+          <caption class="sr-only">Licence of each component of BEAI Studio, by module</caption>
+          <thead>
+            <tr class="border-b border-white/10 text-left font-label text-[0.68rem] tracking-[0.2em] text-mist uppercase">
+              <th scope="col" class="px-4 py-3 font-semibold">Module</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Component</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Licence</th>
+            </tr>
+          </thead>
+          <tbody>
+            {licences.groups.map((g) =>
+              g.items.map((it, k) => (
+                <tr class:list={['border-white/6', k === g.items.length - 1 && 'border-b']}>
+                  {k === 0 && <th scope="rowgroup" rowspan={g.items.length} class="px-4 py-3 text-left align-top font-label text-xs font-bold tracking-wider text-cyan uppercase">{g.module}</th>}
+                  <td class="px-4 py-2.5 text-ink">{it.name}</td>
+                  <td class="px-4 py-2.5"><span class:list={['inline-block rounded-full border px-3 py-0.5 font-label text-xs font-semibold', licenceStyle(it.licence)]}>{it.licence}</span></td>
+                </tr>
+              )),
             )}
-          </Fragment>
-        ))}
-      </ol>
+          </tbody>
+        </table>
+      </div>
+      {/* [TODO] Add the "commercial use OK / non-commercial: to replace" column once each component is marked (see src/data/act.ts). */}
     </div>
   </section>
 
-  <!-- Models / datasets / metrics -->
-  <section class="container-page py-24 md:py-32">
-    <SectionTitle eyebrow="Under the hood" title="Models, datasets" accent="& metrics." />
-    <div class="grid gap-6 lg:grid-cols-3">
-      <div class="glass p-7" data-reveal>
-        <h3 class="mb-5 flex items-center gap-3 font-display text-2xl"><Icon name="brain" class="size-6 text-cyan" /> Models</h3>
-        {models.length ? (
-          <ul class="divide-y divide-white/8">
-            {models.map((m) => (
-              <li class="py-3"><p class="font-semibold text-ink">{m.name}</p><p class="text-sm text-mist">{m.role}{m.why && ` — ${m.why}`}</p></li>
-            ))}
-          </ul>
-        ) : <Todo>Models chosen during Investigate</Todo>}
-      </div>
-      <div class="glass p-7" data-reveal>
-        <h3 class="mb-5 flex items-center gap-3 font-display text-2xl"><Icon name="layers" class="size-6 text-cyan" /> Datasets</h3>
-        {datasets.length ? (
-          <ul class="divide-y divide-white/8">
-            {datasets.map((d) => (
-              <li class="py-3">
-                <p class="font-semibold text-ink">{d.link ? <a href={d.link} target="_blank" rel="noopener" class="underline decoration-cyan/40 hover:decoration-cyan">{d.name}</a> : d.name}</p>
-                <p class="text-sm text-mist">{d.content}{d.size && ` · ${d.size}`}</p>
-              </li>
-            ))}
-          </ul>
-        ) : <Todo>Datasets used</Todo>}
-      </div>
-      <div class="glass p-7" data-reveal>
-        <h3 class="mb-5 flex items-center gap-3 font-display text-2xl"><Icon name="target" class="size-6 text-cyan" /> Metrics</h3>
-        {metrics.length ? (
-          <ul class="divide-y divide-white/8">
-            {metrics.map((m) => (
-              <li class="py-3">
-                <p class="font-semibold text-ink">{m.name}</p>
-                <p class="text-sm text-mist">{m.measures}</p>
-                {(m.target || m.result) && <p class="mt-1 font-label text-xs text-gold">{m.target && `Target ${m.target}`}{m.target && m.result && ' · '}{m.result && `Result ${m.result}`}</p>}
-              </li>
-            ))}
-          </ul>
-        ) : <Todo>Evaluation metrics</Todo>}
-      </div>
-    </div>
-  </section>
-
-  <!-- Responsible AI -->
-  <section class="on-cream py-24 md:py-32">
+  <!-- ============ Responsible AI ============ -->
+  <section id="responsible-ai" class="on-cream scroll-mt-24 py-24 md:py-32">
     <div class="container-page">
-      <SectionTitle eyebrow="Responsible AI" title="Transparent" accent="by design." lead="Principles set during the Engage phase, which every technical choice will follow." />
+      <SectionTitle eyebrow="Responsible AI" title="Transparent" accent="by design." lead="The principles we set in the Engage phase — and what we built to keep them." />
+      <p class="eyebrow mb-4" data-reveal>The principles</p>
       <ul class="grid gap-6 md:grid-cols-3">
         {responsiblePrinciples.map((p) => (
           <li class="rounded-3xl border border-navy/12 bg-white/55 p-7" data-reveal data-tilt="6">
@@ -151,50 +96,73 @@ const nodes = [
           </li>
         ))}
       </ul>
+      <p class="eyebrow mt-14 mb-4" data-reveal>What we built</p>
+      <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        {responsibleBuilt.map((p) => (
+          <li class="rounded-3xl bg-navy p-7 text-ink shadow-[0_20px_40px_-25px_rgb(16_27_64/0.8)]" data-reveal>
+            <span class="mb-5 flex size-12 items-center justify-center rounded-full bg-gold text-navy"><Icon name={p.icon} class="size-5" /></span>
+            <h3 class="font-display text-2xl">{p.title}</h3>
+            <p class="mt-2 text-sm text-mist">{p.text}</p>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
-    </div>
 
-    {comingSoon && (
-      <div class="pointer-events-none absolute inset-0 z-10">
-        <div class="sticky top-0 flex h-screen items-center justify-center px-4">
-          <div class="glass pointer-events-auto max-w-md !bg-navy/80 p-8 text-center md:p-10">
-            <span class="mx-auto mb-5 flex size-14 items-center justify-center rounded-full border border-gold/40 bg-gold/10 text-gold"><Icon name="hourglass" class="size-6" /></span>
-            <p class="eyebrow mb-3">AI & Methodology</p>
-            <h1 class="title-serif text-4xl md:text-5xl">Coming <em>soon.</em></h1>
-            <p class="mt-4 text-mist">Our technical pipeline is being designed during the Investigate phase. This page will be unveiled as soon as it is ready.</p>
-            <a href="/cbl" class="btn-gold mt-7">Follow our CBL journey <Icon name="arrow-right" class="size-4" /></a>
-          </div>
-        </div>
+  <!-- ============ Planned → built ============ -->
+  <section id="planned-built" class="container-page scroll-mt-24 py-24 md:py-32">
+    <SectionTitle eyebrow="From Investigate to Act" title="What we planned," accent="what we built." lead="The Investigate phase listed candidate tools and targets. Here is what the final pipeline uses — and what it does not cover yet." />
+    <div class="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+      <div class="glass overflow-x-auto p-2 md:p-4" data-reveal>
+        <table class="w-full min-w-[36rem] border-collapse text-sm">
+          <caption class="sr-only">Candidates of the Investigate phase compared with what was built in the Act phase</caption>
+          <thead>
+            <tr class="border-b border-white/10 text-left font-label text-[0.68rem] tracking-[0.2em] text-mist uppercase">
+              <th scope="col" class="px-4 py-3 font-semibold">Area</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Planned · Investigate</th>
+              <th scope="col" class="px-4 py-3 font-semibold">Built · Act</th>
+            </tr>
+          </thead>
+          <tbody>
+            {plannedVsBuilt.map((r) => (
+              <tr class="border-b border-white/6 last:border-0">
+                <th scope="row" class="px-4 py-3 text-left align-top font-semibold text-ink">{r.area}</th>
+                <td class="px-4 py-3 align-top text-mist">{r.planned}</td>
+                <td class="px-4 py-3 align-top text-ink"><span class="mr-2 text-gold" aria-hidden="true">→</span>{r.built}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    )}
-  </div>
+      <div class="rounded-[1.5rem] border border-dashed border-gold/50 bg-gold/5 p-6 md:p-7" data-reveal>
+        <p class="eyebrow !text-gold mb-2">Not built yet · future work</p>
+        <p class="text-sm text-mist">Studied in Investigate, not covered by the final pipeline:</p>
+        <ul class="mt-4 space-y-2.5">
+          {notBuilt.map((n) => <li class="flex gap-3 text-sm text-ink"><span class="mt-2 size-1.5 shrink-0 rounded-full border border-gold" aria-hidden="true"></span>{n}</li>)}
+        </ul>
+        <a href="/cbl#investigate-report" class="mt-6 inline-flex items-center gap-2 font-label text-sm font-semibold text-cyan hover:text-ink">The Investigate report <Icon name="arrow-right" class="size-4" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Next steps ============ -->
+  <section class="container-page pb-24 md:pb-32">
+    <div class="glass p-8 md:p-12" data-reveal>
+      <p class="eyebrow mb-3">Next steps</p>
+      <h2 class="title-serif max-w-3xl text-3xl md:text-4xl">{nextSteps.title.split(',')[0]}, <em>{nextSteps.title.split(',').slice(1).join(',').trim()}</em></h2>
+      <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {nextSteps.agents.map((a) => (
+          <li class="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+            <p class="font-label text-xs font-bold tracking-widest text-gold uppercase">{a.id}</p>
+            <p class="mt-2 font-display text-xl text-ink">{a.name}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="/results" class="btn-gold"><Icon name="play" class="size-4" /> Watch the demos</a>
+        <a href="/cbl#act-report" class="btn-ghost">The Act phase</a>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
-<style>
-  .coming-soon-blur {
-    filter: blur(14px);
-    user-select: none;
-    pointer-events: none;
-  }
-  .pipe-dot { transition: box-shadow 0.6s, transform 0.6s var(--ease-out-expo); }
-  .pipe-step.is-lit .pipe-dot {
-    box-shadow: 0 0 0 6px rgb(92 225 230 / 0.12), 0 0 40px rgb(92 225 230 / 0.55);
-    transform: scale(1.06);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .js .pipe-step:not(.is-lit) .glass,
-    .js .pipe-step:not(.is-lit) > div { opacity: 0.35; transform: translateY(12px); }
-    .pipe-step .glass, .pipe-step > div { transition: opacity 0.7s, transform 0.7s var(--ease-out-expo); }
-  }
-</style>
-
-<script>
-  // Light each pipeline step as it reaches the middle of the screen
-  const steps = document.querySelectorAll<HTMLElement>('[data-pipe-step]');
-  const io = new IntersectionObserver(
-    (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('is-lit')),
-    { rootMargin: '0px 0px -35% 0px' },
-  );
-  steps.forEach((s) => io.observe(s));
-</script>

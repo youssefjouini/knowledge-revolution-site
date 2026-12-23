@@ -58,8 +58,10 @@ npm run build      # doit se terminer par « Complete! » sans erreur rouge
 | Un compte-rendu de réunion | `src/content/meetings/` |
 | Un membre de l'équipe | `src/content/team/` |
 | Email, liens vidéo, audio, phase CBL actuelle | `src/data/site.ts` |
-| Pipeline, modèles, datasets, métriques | `src/data/methodology.ts` |
-| Contenu des phases Investigate / Act | `src/data/cbl.ts` |
+| Textes de la page AI & Methodology | `src/data/methodology.ts` |
+| **Tous les chiffres de la phase Act** (pipeline, métriques, licences…) | `ressources/act/data/pipeline.json` (lu par `src/data/act.ts`) |
+| Vidéos de démo, encadrants, date de la présentation finale | `src/data/act.ts` · vidéos dans `public/videos/` |
+| Contenu des phases Engage / Investigate / Act | `src/data/cbl.ts` · onglet Act : `src/components/features/ActReport.astro` |
 | Rapport Investigate (onglet Investigate de `/cbl`) | `src/data/investigate.ts` · PDF dans `public/docs/` |
 | Les images | `src/assets/images/` |
 | Le modèle 3D, les fichiers audio | `public/models/`, `public/audio/` |
@@ -179,29 +181,27 @@ currentPhase: 'Investigate',                          // passez à 'Act' le mome
 
 ## 7. Remplir la page AI & Methodology
 
-Fichier : **`src/data/methodology.ts`**. Les listes vides s'affichent en `[TODO]`.
+La page montre le pipeline **construit** pendant la phase Act : 4 entrées → trust gate → 6 étapes → 2 produits.
 
-```ts
-export const pipelineSteps: PipelineStep[] = [
-  { title: 'Speech recognition', text: 'Turns the spoken question into text.', icon: 'mic', tech: 'Nom du modèle' },
-  // … une ligne par étape, dans l'ordre
-];
+- **Les chiffres** viennent d'un seul fichier : **`ressources/act/data/pipeline.json`**. Pour corriger un chiffre, modifiez-le là : le schéma interactif, les graphiques, la page Results et l'onglet Act se mettent à jour.
+- **Les textes** (titre, principes de Responsible AI) : `src/data/methodology.ts`.
+- **« What we planned → what we built »** et la liste *future work* : `src/data/act.ts` (`plannedVsBuilt`, `notBuilt`).
+- **Licences** : quand l'équipe aura vérifié sur la diapositive quels composants sont « commercial use OK » ou « to replace », ajoutez un champ `commercial` à chaque composant dans `pipeline.json`.
 
-export const models = [{ name: '…', role: 'Language model', why: '…' }];
-export const datasets = [{ name: '…', content: '…', size: '…', link: 'https://…' }];
-export const metrics = [{ name: 'Word Error Rate', measures: '…', target: '< 10%', result: '8.2%' }];
-```
+### Vidéos de démo (page Results & Demo)
 
-Le schéma animé du pipeline se construit tout seul à partir de `pipelineSteps`.
-Icônes possibles : `mic`, `brain`, `book`, `languages`, `volume`, `cube`, `cpu`, `chat`, `globe`, `sparkle`, `layers`.
-Les métriques qui ont un `result` apparaissent aussi sur la page Results & Demo.
+1. Déposez la vidéo (MP4 H.264, moins de 20 Mo) et son image d'aperçu `.jpg` dans **`public/videos/`**.
+2. Ajoutez ou modifiez son entrée dans `allDemos` (`src/data/act.ts`).
+3. Sous-titres : déposez `nom-de-la-video.srt` (ou `.vtt`) à côté de la vidéo, ils sont ajoutés automatiquement.
+
+Une carte dont le fichier manque n'apparaît pas. **La vidéo du professeur cloné n'est pas dans le dépôt** : tout fichier de `public/` est en ligne, même sans lien. Après son accord écrit pour une publication sur un site public, copiez `demo-cloned-professor.mp4` et son image `.jpg` dans `public/videos/`, puis passez `publishConsent` à `true`.
 
 ---
 
 ## 8. Mettre à jour la page CBL
 
-Fichier : **`src/data/cbl.ts`**. Remplissez les listes de la phase Investigate (questions, activités, ressources, synthèse), puis celles de la phase Act (solution, implémentation, évaluation).
-Pensez aussi à changer `currentPhase` dans `src/data/site.ts` : la barre de progression se met à jour sur toutes les pages.
+Fichier : **`src/data/cbl.ts`** pour Engage. L'onglet Investigate vient de `src/data/investigate.ts`, l'onglet Act de `src/components/features/ActReport.astro` (données : `src/data/act.ts`).
+L'état des phases se règle dans `src/data/site.ts` : `currentPhase`, et `projectCompleted: true` pour afficher les trois phases comme terminées. La barre de progression se met à jour sur toutes les pages.
 
 ---
 

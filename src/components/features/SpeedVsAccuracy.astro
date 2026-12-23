@@ -1,0 +1,37 @@
+---
+/**
+ * "Speed or accuracy" — the same three live questions answered in fast and in precise mode,
+ * side by side, on one common scale. Data: src/data/act.ts ← pipeline.json (speedVsQuality).
+ */
+import { speedVsQuality, speedRows } from '@/data/act';
+
+const modes = [
+  { mode: speedVsQuality.fast, key: 'fast' as const, color: 'text-cyan', bar: 'bg-cyan' },
+  { mode: speedVsQuality.precise, key: 'precise' as const, color: 'text-[#B79CFF]', bar: 'bg-[#A57BFF]' },
+];
+---
+<div class="grid gap-6 lg:grid-cols-2">
+  {modes.map(({ mode, key, color, bar }) => (
+    <article class="glass flex flex-col p-6 md:p-8" data-reveal>
+      <p class:list={['eyebrow', color]}>{mode.usedFor}</p>
+      <h3 class="mt-2 font-display text-2xl text-ink">{mode.label}</h3>
+      <p class="mt-1 text-sm text-mist">Steps: {mode.steps}</p>
+      <ul class="mt-6 space-y-4">
+        {speedRows.map((r) => (
+          <li>
+            <p class="flex justify-between gap-4 text-sm"><span class="text-mist">{r.question}</span><span class:list={['font-label font-bold', color]}>{r[key]}</span></p>
+            <span class="mt-1.5 block h-2.5 rounded-full bg-white/6" aria-hidden="true">
+              <span class:list={['block h-full rounded-full', bar]} style={`width:${key === 'fast' ? r.fastWidth : r.preciseWidth}%`}></span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-white/8 pt-5 text-sm">
+        <div><dt class="text-mist">Range</dt><dd class:list={['font-label text-xl font-bold', color]}>{mode.range}</dd></div>
+        <div><dt class="text-mist">Trade-off</dt><dd class="text-ink">+ {mode.pro}<br />− {mode.con}</dd></div>
+      </dl>
+    </article>
+  ))}
+</div>
+<p class="mt-4 text-center text-xs text-mist">Same questions, same avatar · bars share one scale, from 0 to the slowest answer.</p>
+<p class="mx-auto mt-6 w-fit rounded-full bg-ink px-6 py-3 text-center font-label text-xs font-bold tracking-widest text-navy uppercase" data-reveal>Today: {speedVsQuality.today}</p>

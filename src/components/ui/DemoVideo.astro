@@ -1,0 +1,76 @@
+---
+/**
+ * Demo video card. Nothing is downloaded before the visitor presses play (preload="none"),
+ * never autoplays, shows subtitles when a .vtt/.srt is provided (see src/data/act.ts).
+ * A YouTube / Google Drive link loads its player only on click.
+ */
+import Icon from './Icon.astro';
+import type { Demo } from '@/data/act';
+interface Props { demo: Demo; class?: string }
+const { demo, class: cls } = Astro.props;
+
+function toEmbed(u: string) {
+  const yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0`;
+  const drive = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+  if (drive) return `https://drive.google.com/file/d/${drive[1]}/preview`;
+  return u;
+}
+---
+<figure class:list={['demo-video', cls]}>
+  <div class="relative aspect-video overflow-hidden rounded-3xl border border-white/10 bg-night">
+    {demo.youtube ? (
+      <div class="demo-embed absolute inset-0" data-embed={toEmbed(demo.youtube)} data-title={demo.title}>
+        <button type="button" class="group absolute inset-0 size-full" aria-label={`Play video: ${demo.title}`}>
+          <img src={demo.poster} alt="" loading="lazy" decoding="async" class="size-full object-contain opacity-85 transition duration-500 group-hover:opacity-100" />
+          <span class="absolute top-1/2 left-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gold text-navy shadow-[0_0_50px_rgb(232_169_58/0.6)] transition group-hover:scale-110">
+            <Icon name="play" class="ml-1 size-7" strokeWidth={2} />
+          </span>
+        </button>
+      </div>
+    ) : (
+      <video
+        class="absolute inset-0 size-full object-contain"
+        controls
+        playsinline
+        preload="none"
+        poster={demo.poster}
+        aria-label={`${demo.title} — AI-generated demo video`}
+      >
+        <source src={demo.src} type="video/mp4" />
+        {demo.captions && <track kind="captions" src={demo.captions} srclang="en" label="English" default />}
+        <a href={demo.src}>Download the video ({demo.title})</a>
+      </video>
+    )}
+  </div>
+  <figcaption class="mt-4">
+    <p class="flex flex-wrap items-center gap-2 font-label text-[0.68rem] font-semibold tracking-[0.2em] text-cyan uppercase">
+      {demo.product}
+      {demo.duration && <span class="text-mist">· {demo.duration}</span>}
+      <span class="rounded-full border border-white/15 px-2 py-0.5 tracking-wider text-mist normal-case">AI-generated</span>
+    </p>
+    <h3 class="mt-2 font-display text-2xl text-ink">{demo.title}</h3>
+    <p class="mt-1 text-sm text-mist">{demo.text}</p>
+  </figcaption>
+</figure>
+
+<script>
+  // Only one demo plays at a time
+  const videos = document.querySelectorAll<HTMLVideoElement>('.demo-video video');
+  videos.forEach((v) =>
+    v.addEventListener('play', () => videos.forEach((o) => o !== v && !o.paused && o.pause())),
+  );
+  // Click-to-load embeds (YouTube / Drive)
+  document.querySelectorAll<HTMLElement>('.demo-embed').forEach((box) => {
+    box.querySelector('button')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = box.dataset.embed!;
+      iframe.title = box.dataset.title!;
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      iframe.allowFullscreen = true;
+      iframe.className = 'absolute inset-0 size-full';
+      box.replaceChildren(iframe);
+      iframe.focus();
+    });
+  });
+</script>

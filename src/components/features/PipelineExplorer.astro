@@ -1,0 +1,261 @@
+---
+/**
+ * Interactive diagram of the pipeline that was built:
+ * inputs (4) → trust gate → factory (6 steps) → delivery (Clone Myself, AI Agent).
+ * Each block is a button that opens its detail (engine, IN → OUT, key figures).
+ * Without JavaScript, every detail is shown under the diagram.
+ * Data: src/data/act.ts ← ressources/act/data/pipeline.json.
+ */
+import Icon from '@/components/ui/Icon.astro';
+import { inputs, trustGate, factory, cloneMyself, aiAgent, engines, factoryIcons, inputIcons, type Metric } from '@/data/act';
+
+type Panel = {
+  id: string;
+  kicker: string;
+  title: string;
+  engines?: string[];
+  in?: string;
+  out?: string;
+  metrics?: Metric[];
+  lists?: { label: string; items: string[] }[];
+  note?: string;
+  link?: { href: string; label: string };
+};
+
+const panels: Record<string, Panel> = {
+  inputs: {
+    id: 'inputs',
+    kicker: 'Inputs',
+    title: 'Four ingredients',
+    lists: [{ label: 'What the teacher uploads', items: inputs.map((i) => `${i.name} — ${i.note}`) }],
+  },
+  gate: {
+    id: 'gate',
+    kicker: 'Trust gate',
+    title: trustGate.title,
+    metrics: trustGate.metrics.map((m) => ({ value: m.value, label: `${m.check} · ${m.label}` })),
+    note: `${trustGate.rule} ${trustGate.note}`,
+  },
+};
+factory.forEach((s) => {
+  panels[`step-${s.step}`] = {
+    id: `step-${s.step}`,
+    kicker: `Factory · step ${s.step}`,
+    title: s.name,
+    engines: engines(s),
+    in: s.in,
+    out: s.out,
+    metrics: s.metrics,
+    lists: [
+      ...(s.emotions ? [{ label: 'Emotions', items: s.emotions }] : []),
+      ...(s.checks ? [{ label: 'Checks', items: s.checks }] : []),
+      ...(s.outcomes ? [{ label: 'Outcome', items: s.outcomes }] : []),
+    ],
+    note: s.note,
+  };
+});
+panels.clone = {
+  id: 'clone',
+  kicker: `Delivery · ${cloneMyself.kind}`,
+  title: cloneMyself.name,
+  in: cloneMyself.in,
+  out: cloneMyself.out,
+  metrics: cloneMyself.metrics,
+  lists: [{ label: 'The six steps, in order', items: cloneMyself.chain.map((c) => `${c.step} — ${c.value}`) }],
+};
+panels.agent = {
+  id: 'agent',
+  kicker: `Delivery · ${aiAgent.kind}`,
+  title: aiAgent.name,
+  in: aiAgent.in,
+  out: aiAgent.out,
+  metrics: aiAgent.metrics,
+  link: { href: '#live-call', label: 'See where the time goes' },
+};
+
+const order = Object.values(panels);
+const first = 'inputs';
+---
+<div class="pipex" data-pipex>
+  <p class="mb-6 text-center text-sm text-mist">Select a block to see its engine, what goes in and out, and its key figures.</p>
+
+  <!-- ============ Diagram ============ -->
+  <div class="grid items-stretch gap-3 lg:grid-cols-[1fr_auto_0.9fr_auto_2.3fr_auto_1fr]">
+    <!-- Inputs -->
+    <div class="flex flex-col">
+      <p class="pipex-col">01 · Inputs</p>
+      <button type="button" class="pipex-node is-gold flex-1" data-node="inputs" aria-controls="pipex-inputs" aria-expanded="false">
+        <ul class="grid grid-cols-2 gap-2 lg:grid-cols-1">
+          {inputs.map((i, k) => (
+            <li class="flex items-center gap-2 text-left text-sm text-ink">
+              <Icon name={inputIcons[k]} class="size-4 shrink-0 text-gold" />{i.name}
+            </li>
+          ))}
+        </ul>
+      </button>
+    </div>
+
+    <span class="pipex-arrow" aria-hidden="true"><Icon name="arrow-right" class="size-5" /></span>
+
+    <!-- Trust gate -->
+    <div class="flex flex-col">
+      <p class="pipex-col">02 · Trust gate</p>
+      <button type="button" class="pipex-node is-coral flex-1" data-node="gate" aria-controls="pipex-gate" aria-expanded="false">
+        <Icon name="shield" class="size-7 text-coral" />
+        <span class="mt-3 block font-display text-lg leading-snug text-ink">Liveness + consent</span>
+        <span class="mt-1 block text-xs text-mist">{trustGate.rule}</span>
+      </button>
+    </div>
+
+    <span class="pipex-arrow" aria-hidden="true"><Icon name="arrow-right" class="size-5" /></span>
+
+    <!-- Factory -->
+    <div class="flex flex-col">
+      <p class="pipex-col">03 · The factory — {factory.length} steps</p>
+      <ol class="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-3">
+        {factory.map((s, k) => (
+          <li class="flex">
+            <button type="button" class="pipex-node is-cyan w-full" data-node={`step-${s.step}`} aria-controls={`pipex-step-${s.step}`} aria-expanded="false">
+              <span class="flex items-center justify-between gap-2">
+                <Icon name={factoryIcons[k]} class="size-5 text-cyan" />
+                <span class="font-label text-xs font-bold text-mist">{String(s.step).padStart(2, '0')}</span>
+              </span>
+              <span class="mt-2 block font-display text-base leading-snug text-ink">{s.name}</span>
+              <span class="mt-1 block truncate font-label text-[0.68rem] text-cyan/90">{engines(s)[0].replace(/\s*\(.*\)$/, '')}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <span class="pipex-arrow" aria-hidden="true"><Icon name="arrow-right" class="size-5" /></span>
+
+    <!-- Delivery -->
+    <div class="flex flex-col">
+      <p class="pipex-col">04 · Delivery</p>
+      <div class="grid flex-1 gap-2">
+        {[{ key: 'clone', d: cloneMyself, icon: 'play' }, { key: 'agent', d: aiAgent, icon: 'chat' }].map(({ key, d, icon }) => (
+          <button type="button" class="pipex-node is-gold" data-node={key} aria-controls={`pipex-${key}`} aria-expanded="false">
+            <Icon name={icon} class="size-5 text-gold" />
+            <span class="mt-2 block font-display text-lg leading-snug text-ink">{d.name}</span>
+            <span class="block text-xs text-mist">{d.kind}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Details ============ -->
+  <div class="mt-8" aria-live="polite">
+    {order.map((p) => (
+      <section id={`pipex-${p.id}`} class="pipex-panel glass p-6 md:p-8" data-panel={p.id} aria-label={p.title}>
+        <div class="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+          <div>
+            <p class="eyebrow mb-2">{p.kicker}</p>
+            <h3 class="font-display text-3xl text-ink">{p.title}</h3>
+            {p.engines && (
+              <div class="mt-4">
+                <p class="font-label text-[0.68rem] font-semibold tracking-[0.2em] text-mist uppercase">Engine</p>
+                <ul class="mt-2 flex flex-wrap gap-2">
+                  {p.engines.map((e) => <li class="rounded-full border border-cyan/30 bg-cyan/8 px-3 py-1 font-label text-xs font-semibold text-cyan">{e}</li>)}
+                </ul>
+              </div>
+            )}
+            {p.in && (
+              <dl class="mt-5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+                <dt class="font-label text-xs font-bold tracking-widest text-gold uppercase">In</dt><dd class="text-ink">{p.in}</dd>
+                <dt class="font-label text-xs font-bold tracking-widest text-gold uppercase">Out</dt><dd class="text-ink">{p.out}</dd>
+              </dl>
+            )}
+            {p.lists?.map((l) => (
+              <div class="mt-5">
+                <p class="font-label text-[0.68rem] font-semibold tracking-[0.2em] text-mist uppercase">{l.label}</p>
+                <ul class="mt-2 space-y-1.5">
+                  {l.items.map((it) => <li class="flex gap-3 text-sm text-ink/90"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-gold" aria-hidden="true"></span>{it}</li>)}
+                </ul>
+              </div>
+            ))}
+            {p.note && <p class="mt-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm text-mist">{p.note}</p>}
+            {p.link && <a href={p.link.href} class="mt-5 inline-flex items-center gap-2 font-label text-sm font-semibold text-cyan hover:text-ink">{p.link.label} <Icon name="arrow-right" class="size-4" /></a>}
+          </div>
+          {p.metrics && (
+            <ul class="grid content-start gap-3 sm:grid-cols-2">
+              {p.metrics.map((m) => (
+                <li class="stat-card !rounded-2xl !p-5 pt-9">
+                  <p class="pt-4 font-label text-3xl font-extrabold text-gold">{m.value}</p>
+                  <p class="mt-1 text-sm text-ink/85">{m.label}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+    ))}
+  </div>
+</div>
+
+<style>
+  .pipex-col {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-label);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-mist);
+  }
+  .pipex-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-navy-400);
+  }
+  .pipex-arrow :global(svg) { transform: rotate(90deg); }
+  @media (min-width: 64rem) {
+    .pipex-arrow { padding-top: 1.5rem; }
+    .pipex-arrow :global(svg) { transform: none; }
+  }
+  .pipex-node {
+    display: block;
+    border-radius: 1rem;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background: rgb(255 255 255 / 0.03);
+    padding: 1rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pipex-node:hover { border-color: rgb(92 225 230 / 0.45); }
+  .pipex-node[aria-expanded='true'] { background: rgb(255 255 255 / 0.07); }
+  .pipex-node.is-cyan[aria-expanded='true'] { border-color: var(--color-cyan); box-shadow: 0 0 0 1px var(--color-cyan), 0 0 30px -8px rgb(92 225 230 / 0.7); }
+  .pipex-node.is-gold[aria-expanded='true'] { border-color: var(--color-gold); box-shadow: 0 0 0 1px var(--color-gold), 0 0 30px -8px rgb(232 169 58 / 0.7); }
+  .pipex-node.is-coral[aria-expanded='true'] { border-color: var(--color-coral); box-shadow: 0 0 0 1px var(--color-coral), 0 0 30px -8px rgb(255 154 92 / 0.7); }
+  /* Without JS every panel is listed; with JS only the selected one shows */
+  .pipex-panel + .pipex-panel { margin-top: 1.5rem; }
+  .pipex-panel[hidden] { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pipex-node { transition: border-color 0.3s, box-shadow 0.3s, background 0.3s, transform 0.3s var(--ease-out-expo); }
+    .pipex-node:hover { transform: translateY(-2px); }
+    .pipex-panel.is-shown { animation: pipexIn 0.5s var(--ease-out-expo); }
+    @keyframes pipexIn { from { opacity: 0; transform: translateY(10px); } }
+  }
+</style>
+
+<script define:vars={{ first }}>
+  document.querySelectorAll('[data-pipex]').forEach((root) => {
+    const nodes = root.querySelectorAll('[data-node]');
+    const panels = root.querySelectorAll('[data-panel]');
+    const select = (id, focusPanel) => {
+      nodes.forEach((n) => n.setAttribute('aria-expanded', String(n.dataset.node === id)));
+      panels.forEach((p) => {
+        const on = p.dataset.panel === id;
+        p.hidden = !on;
+        p.classList.toggle('is-shown', on);
+        if (on && focusPanel && p.getBoundingClientRect().top > window.innerHeight * 0.85) {
+          p.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
+      });
+    };
+    nodes.forEach((n) => n.addEventListener('click', () => select(n.dataset.node, true)));
+    select(first, false);
+  });
+</script>

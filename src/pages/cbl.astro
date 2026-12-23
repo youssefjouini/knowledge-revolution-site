@@ -5,6 +5,7 @@ import PageHeader from '@/components/ui/PageHeader.astro';
 import SectionTitle from '@/components/ui/SectionTitle.astro';
 import CblJourney, { type CblData } from '@/components/features/CblJourney';
 import InvestigateReport from '@/components/features/InvestigateReport.astro';
+import ActReport from '@/components/features/ActReport.astro';
 import { engage, investigate, act } from '@/data/cbl';
 import { cblPhases } from '@/data/site';
 
@@ -47,7 +48,7 @@ const phases = [
   { name: 'Act', text: 'Develop the solution, implement it with a real audience, and evaluate the results.' },
 ];
 ---
-<BaseLayout title="CBL Journey" description="Our Challenge Based Learning journey: Engage (Big Idea, Essential Question, Challenge), Investigate and Act.">
+<BaseLayout title="CBL Journey" description="Our Challenge Based Learning journey: Engage (Big Idea, Essential Question, Challenge), Investigate (report) and Act (BEAI Studio, the platform we built).">
   <PageHeader
     eyebrow="Challenge Based Learning"
     title="Engage. Investigate."
@@ -69,9 +70,10 @@ const phases = [
 
   <section class="border-y border-white/6 bg-night/40 py-24 md:py-32">
     <div class="container-page">
-      <SectionTitle eyebrow="Interactive journey" title="Follow our path" accent="phase by phase." lead="Select a phase to explore it. Engage is complete, Investigate is under way — Act unlocks next." />
+      <SectionTitle eyebrow="Interactive journey" title="Follow our path" accent="phase by phase." lead="Select a phase to explore it. All three phases are complete: from a big idea to BEAI Studio, a working platform." />
       <CblJourney client:visible data={data}>
         <InvestigateReport slot="investigate" />
+        <ActReport slot="act" />
       </CblJourney>
     </div>
   </section>

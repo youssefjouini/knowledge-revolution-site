@@ -43,6 +43,10 @@ const problems = [
   { img: p6, text: 'Rewatched the recording twice — same confusion.' },
 ];
 
+const supervisorList = site.supervisors.length > 1
+  ? `${site.supervisors.slice(0, -1).join(', ')} and ${site.supervisors.at(-1)}`
+  : site.supervisors[0];
+
 const approach = [
   { icon: 'layers', title: 'Deep learning & multimodal AI', text: 'Voice, visuals and language working together.' },
   { icon: 'sparkle', title: 'Generative AI', text: 'Powering the avatars’ answers to students’ questions.' },
@@ -63,7 +67,7 @@ const approach = [
     <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
       <div class="space-y-6 text-lg leading-relaxed text-mist" data-reveal>
         <p>
-          <strong class="text-ink">The Knowledge Revolution</strong> is a Deep Learning project developed by the FBAI's team (Future Builders of AI) at ESPRIT, following the Challenge Based Learning (CBL) approach, under the supervision of Mr. Safouane Jebali and Mrs. Wided Askri.
+          <strong class="text-ink">The Knowledge Revolution</strong> is a Deep Learning project developed by the FBAI's team (Future Builders of AI) at ESPRIT, following the Challenge Based Learning (CBL) approach, under the supervision of {supervisorList}.
         </p>
         <p>
           Using deep learning, multimodal AI and generative AI, the project creates <span class="text-cyan">3D avatars of professors, thinkers and great minds</span> that can speak with a voice and answer students' questions. Students can learn whenever and wherever they want — the best teachers and minds come to them, at home or anywhere else.
@@ -76,7 +80,7 @@ const approach = [
         <div><dt class="eyebrow !text-gold mb-1">Supervisors</dt><dd class="text-ink">{site.supervisors.join(' · ')}</dd></div>
         <div><dt class="eyebrow !text-gold mb-1">Potential partner</dt><dd class="text-ink">Indiana University</dd></div>
         <div><dt class="eyebrow !text-gold mb-1">Reference platform</dt><dd class="text-ink">{site.referencePlatform}</dd></div>
-        <div><dt class="eyebrow !text-gold mb-1">Current phase</dt><dd class="text-ink">Engage completed → {site.currentPhase}</dd></div>
+        <div><dt class="eyebrow !text-gold mb-1">Current phase</dt><dd class="text-ink">{site.projectCompleted ? 'Engage · Investigate · Act — all completed' : `Engage completed → ${site.currentPhase}`}</dd></div>
       </dl>
     </div>
   </section>
@@ -156,8 +160,9 @@ const approach = [
       ))}
     </ul>
     <div class="mt-10 flex flex-wrap items-center gap-4" data-reveal>
-      <a href="/cbl#investigate-report" class="btn-gold">What our Investigate phase revealed <Icon name="arrow-right" class="size-4" /></a>
+      <a href="/cbl#act-report" class="btn-gold">What we built in the Act phase <Icon name="arrow-right" class="size-4" /></a>
       <a href="/methodology" class="inline-flex items-center gap-2 font-label text-sm font-semibold text-gold hover:text-gold-soft">AI & Methodology <Icon name="arrow-right" class="size-4" /></a>
+      <a href="/cbl#investigate-report" class="inline-flex items-center gap-2 font-label text-sm font-semibold text-gold hover:text-gold-soft">The Investigate report <Icon name="arrow-right" class="size-4" /></a>
     </div>
   </section>
 </BaseLayout>

@@ -161,7 +161,7 @@ const title = 'Journal';
       </div>
       <p class="max-w-sm text-sm text-mist" data-reveal>Follow the <strong class="text-ink">timeline</strong>, scan the <strong class="text-ink">index</strong>, or wander through the <strong class="text-ink">knowledge map</strong>.</p>
     </div>
-    <Journal client:load items={items} categories={[...blogCategories]} currentPhase={site.currentPhase} />
+    <Journal client:load items={items} categories={[...blogCategories]} currentPhase={site.projectCompleted ? 'Completed' : site.currentPhase} />
   </section>
 
   <!-- ============================== FOLLOW ============================== -->

@@ -1,0 +1,54 @@
+---
+/**
+ * "Metrics vs reference" — horizontal bars, reference (control, phase 1 or raw output) vs final.
+ * Every value is written in text next to its bar. Data: pipeline.json → metricsVsReference.
+ */
+import { metricsVsReference } from '@/data/act';
+---
+<figure class="glass p-6 md:p-9" data-reveal>
+  <figcaption class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <span class="font-label text-[0.68rem] font-semibold tracking-[0.2em] text-mist uppercase">Score, in %, per module</span>
+    <span class="flex flex-wrap gap-5 text-sm text-mist">
+      <span class="flex items-center gap-2"><span class="h-2.5 w-6 rounded-full bg-navy-400" aria-hidden="true"></span>Reference — control, phase 1 or raw output</span>
+      <span class="flex items-center gap-2"><span class="h-2.5 w-6 rounded-full bg-cyan" aria-hidden="true"></span>Final version</span>
+    </span>
+  </figcaption>
+  <ul class="space-y-6">
+    {metricsVsReference.rows.map((r, i) => (
+      <li class="grid gap-x-6 gap-y-2 md:grid-cols-[13rem_1fr]">
+        <p>
+          <span class="block font-semibold text-ink">{r.metric}</span>
+          <span class="block text-xs text-mist">{r.module}</span>
+        </p>
+        <div class="space-y-1.5">
+          <p class="flex items-center gap-3">
+            <span class="sr-only">Reference:</span>
+            <span class="h-3 flex-1 rounded-full bg-white/5" aria-hidden="true"><span class="mvr-bar block h-full rounded-full bg-navy-400" style={`width:${r.reference}%; --i:${i}`}></span></span>
+            <span class="w-16 shrink-0 font-label text-sm font-semibold text-mist">{r.reference} %</span>
+          </p>
+          <p class="flex items-center gap-3">
+            <span class="sr-only">Final:</span>
+            <span class="h-3 flex-1 rounded-full bg-white/5" aria-hidden="true"><span class="mvr-bar block h-full rounded-full bg-cyan shadow-[0_0_14px_rgb(92_225_230/0.45)]" style={`width:${r.final}%; --i:${i}`}></span></span>
+            <span class="w-16 shrink-0 font-label text-sm font-bold text-cyan">{r.final} %</span>
+          </p>
+        </div>
+      </li>
+    ))}
+  </ul>
+</figure>
+
+<ul class="mt-6 grid gap-4 md:grid-cols-3">
+  {metricsVsReference.highlights.map((h) => (
+    <li class="stat-card pt-12" data-reveal>
+      <p class="font-label text-4xl font-extrabold text-gold">{h.value}</p>
+      <p class="mt-2 text-sm text-ink/85">{h.label}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .mvr-bar { transform-origin: left; animation: mvrGrow 1s var(--ease-out-expo) both; animation-delay: calc(var(--i) * 0.08s); }
+    @keyframes mvrGrow { from { transform: scaleX(0); } }
+  }
+</style>

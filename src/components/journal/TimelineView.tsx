@@ -37,7 +37,7 @@ function Terminal({ kind, currentPhase, origin }: { kind: 'now' | 'origin'; curr
       </div>
       <p className="font-label text-xs font-bold tracking-[0.25em] uppercase md:col-start-3 md:row-start-1">
         {kind === 'now' ? (
-          <span className="text-cyan">Now · {currentPhase} phase under way</span>
+          <span className="text-cyan">{currentPhase === 'Completed' ? 'Now · all three phases completed' : `Now · ${currentPhase} phase under way`}</span>
         ) : (
           <span className="text-gold">Where it all began{origin ? ` · ${origin.dateLabel}` : ''}</span>
         )}

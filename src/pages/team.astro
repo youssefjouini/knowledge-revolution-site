@@ -11,12 +11,13 @@ import group from '@/assets/images/team/team-group-photo.jpg';
 
 const members = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
 ---
-<BaseLayout title="Team" description="Meet FBAI's — Future Builders of AI: six students from ESPRIT behind The Knowledge Revolution.">
-  <PageHeader eyebrow={`${site.team} — ${site.teamLong}`} title="Six minds." accent="One revolution." lead={site.tagline} />
+<BaseLayout title="Team" description="Meet FBAI's — Future Builders of AI: five students from ESPRIT behind The Knowledge Revolution.">
+  <PageHeader eyebrow={`${site.team} — ${site.teamLong}`} title="Five minds." accent="One revolution." lead={site.tagline} />
 
   <section class="container-page pb-24">
     <figure class="glass overflow-hidden p-2" data-reveal>
-      <Image src={group} alt="Black and white group photo of the six FBAI's team members." widths={[640, 1024, 1600]} sizes="(min-width: 1280px) 1216px, 100vw" class="max-h-[34rem] w-full rounded-[1.25rem] object-cover" />
+      {/* [TODO] This group photo was taken with the six founding members: replace it with a photo of the current team, or keep it as a memory. */}
+      <Image src={group} alt="Black and white group photo of the FBAI's team." widths={[640, 1024, 1600]} sizes="(min-width: 1280px) 1216px, 100vw" class="max-h-[34rem] w-full rounded-[1.25rem] object-cover" />
       <figcaption class="px-4 py-3 font-label text-xs tracking-[0.2em] text-mist uppercase">Who are we?</figcaption>
     </figure>
   </section>
@@ -58,6 +59,7 @@ const members = (await getCollection('team')).sort((a, b) => a.data.order - b.da
             <span class="flex size-14 shrink-0 items-center justify-center rounded-full bg-navy text-ink"><Icon name="cap" class="size-6" /></span>
             <div>
               <p class="font-display text-2xl text-navy">{s}</p>
+              {/* [TODO] Confirm that every supervisor (incl. Mr. Bettaieb, Mrs. Mesbeh) is at ESPRIT. */}
               <p class="font-label text-sm text-navy/70">Supervisor · ESPRIT</p>
             </div>
           </li>

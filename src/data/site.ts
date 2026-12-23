@@ -21,18 +21,21 @@ export const site = {
   referencePlatform: 'BEAI™ Studio — Agent & Digital-Twin Creation Platform (partner: Fawzi Ben Messaoud)',
   university: 'ESPRIT — Honoris United Universities',
   partner: 'Indiana University (potential partner)',
-  supervisors: ['Mr. Safouane Jebali', 'Mrs. Wided Askri'],
+  /**
+   * Supervisors of the final (Act) presentation.
+   * [TODO] Spelling to confirm: the final presentation writes "Safouene", the site writes "Safouane".
+   * [TODO] The team page labels every supervisor "Supervisor · ESPRIT": confirm for Mr. Bettaieb and Mrs. Mesbeh.
+   */
+  supervisors: ['Mr. Safouane Jebali', 'Mrs. Wided Askri', 'Mr. Lamjed Bettaieb', 'Mrs. Sonia Mesbeh'],
 
   instagram: { handle: '@fbais.esprit', url: 'https://www.instagram.com/fbais.esprit/' },
 
   /** [TODO] Team contact email, e.g. 'fbais.team@esprit.tn' */
   email: null as string | null,
 
-  /** [TODO] Link of the Engage call-to-action video (YouTube or Google Drive). */
+  /** [TODO] Link of the Engage call-to-action video (YouTube or Google Drive). The card stays hidden while it is null. */
   ctaVideoUrl: null as string | null,
 
-  /** [TODO] Link of the avatar demo video when it exists (phase Act). */
-  demoVideoUrl: null as string | null,
 
   /**
    * [TODO] Audio excerpts of the avatar. Put the .mp3 files in public/audio/
@@ -41,7 +44,13 @@ export const site = {
   audioClips: [] as { title: string; src: string }[],
 
   /** Current CBL phase — change to 'Act' when you get there. */
-  currentPhase: 'Investigate' as 'Engage' | 'Investigate' | 'Act',
+  currentPhase: 'Act' as 'Engage' | 'Investigate' | 'Act',
+
+  /** true once the last phase is presented: every phase then shows as "Completed". */
+  projectCompleted: true,
+
+  /** [TODO] Date of the final (Act) presentation, e.g. '2026-12-20'. Not shown while null. */
+  finalPresentationDate: null as string | null,
 };
 
 export const footerNote = `© 2026 ${site.fullName} – An academic CBL initiative on The Knowledge Revolution.`;
@@ -56,7 +65,7 @@ export const nav: NavItem[] = [
     children: [
       { label: 'The Project', href: '/about', description: 'Vision, problem & approach' },
       { label: 'Theme & Motivation', href: '/theme', description: 'Why education must change' },
-      { label: 'Team', href: '/team', description: 'Six minds. One revolution.' },
+      { label: 'Team', href: '/team', description: 'Five minds. One revolution.' },
     ],
   },
   {
@@ -95,6 +104,8 @@ export const essentialQuestion =
 export const challenge =
   'Allow every student, wherever they are, to ask questions and learn face to face from the best teachers and minds, in their own language.';
 export const closingLine = 'The challenge is set. Now we investigate.';
+/** Closing line of the final presentation (Act). */
+export const finalLine = 'One photo. One voice. Teach any time. Answer live.';
 
 export type Stat = {
   value: number;
@@ -138,9 +149,9 @@ export const homeStats: Stat[] = [
 ];
 
 const phaseOrder = ['Engage', 'Investigate', 'Act'] as const;
-/** Derived from site.currentPhase — nothing to edit here. */
+/** Derived from site.currentPhase and site.projectCompleted — nothing to edit here. */
 export const cblPhases = phaseOrder.map((key, i) => {
-  const current = phaseOrder.indexOf(site.currentPhase);
+  const current = site.projectCompleted ? phaseOrder.length : phaseOrder.indexOf(site.currentPhase);
   const status = i < current ? 'done' : i === current ? 'current' : 'upcoming';
   return { key, label: key, status } as { key: string; label: string; status: 'done' | 'current' | 'upcoming' };
 });

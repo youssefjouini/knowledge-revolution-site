@@ -1,21 +1,28 @@
 ---
-import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
 import SectionTitle from '@/components/ui/SectionTitle.astro';
 import CblProgress from '@/components/ui/CblProgress.astro';
 import Promises from '@/components/ui/Promises.astro';
 import VideoEmbed from '@/components/ui/VideoEmbed.astro';
+import DemoVideo from '@/components/ui/DemoVideo.astro';
 import Icon from '@/components/ui/Icon.astro';
-import Todo from '@/components/ui/Todo.astro';
-import { site } from '@/data/site';
+import MetricsVsReference from '@/components/features/MetricsVsReference.astro';
+import LiveCallBreakdown from '@/components/features/LiveCallBreakdown.astro';
+import SpeedVsAccuracy from '@/components/features/SpeedVsAccuracy.astro';
+import { site, cblPhases } from '@/data/site';
+import { demos, challenges, limits, actFigures, nextSteps, product } from '@/data/act';
 
 import ctaThumb from '@/assets/images/demo/call-to-action-video-thumbnail.jpg';
 
-/** Facts about the project so far — counted from our own work, not results of the AI. */
+const teamCount = (await getCollection('team')).length;
+const phasesDone = cblPhases.filter((p) => p.status === 'done').length;
+
+/** Facts about the project — counted from our own work, not results of the AI. */
 const keyFigures = [
-  { value: 6, label: 'team members' },
-  { value: 1, suffix: ' / 3', label: 'CBL phases completed' },
+  { value: teamCount, label: 'team members' },
+  { value: phasesDone, suffix: ` / ${cblPhases.length}`, label: 'CBL phases completed' },
   { value: 27, label: 'slides in the Engage presentation' },
   { value: 4, label: 'content pillars on Instagram' },
   { value: 4, label: 'Sustainable Development Goals targeted' },
@@ -30,13 +37,16 @@ const investigateFigures = [
   { value: 8, label: 'data gaps identified, five of them severe' },
 ];
 
+/** The CTA video (Engage) is shown only once its link is set in src/data/site.ts. */
+const showCta = !!site.ctaVideoUrl;
+const hasVideos = demos.length > 0 || showCta;
 ---
-<BaseLayout title="Results & Demo" description="Videos, key figures and upcoming results of The Knowledge Revolution project.">
+<BaseLayout title="Results & Demo" description="BEAI Studio in action: demo videos, measured results against a reference, the live call, honest limits and key figures of The Knowledge Revolution.">
   <PageHeader
     eyebrow="Results & demo"
     title="The avatars,"
-    accent="coming to life."
-    lead="The demo and results arrive with the Investigate and Act phases. Here is where we are today."
+    accent="alive."
+    lead="We built BEAI Studio: one photo, one voice and a script become a consented, checked and labelled avatar — for prepared lessons and live answers. Here is what it does, what we measured, and where it still falls short."
   />
 
   <!-- Status -->
@@ -44,57 +54,83 @@ const investigateFigures = [
     <div class="glass p-8 md:p-12" data-reveal>
       <div class="mb-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <span class="chip !border-cyan/40 !text-cyan">
-            <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-cyan opacity-60 motion-reduce:animate-none"></span><span class="relative size-2 rounded-full bg-cyan"></span></span>
-            Coming soon
-          </span>
-          <h2 class="title-serif mt-4 text-3xl md:text-4xl">The demo is being <em>built.</em></h2>
+          <span class="chip !border-gold/40 !text-gold"><Icon name="check" class="size-3.5" strokeWidth={2.5} /> Act phase · completed</span>
+          <h2 class="title-serif mt-4 text-3xl md:text-4xl">Three phases. <em>One working platform.</em></h2>
         </div>
-        <p class="max-w-md text-mist">Results will be published here as soon as the first avatar speaks.</p>
+        <p class="max-w-md text-mist">{product.summary}</p>
       </div>
       <CblProgress />
     </div>
   </section>
 
-  <!-- Videos -->
-  <section class="container-page pb-24 md:pb-32">
-    <SectionTitle eyebrow="Videos" title="Watch" accent="the project." />
-    <div class="grid gap-8 lg:grid-cols-2">
-      <div data-reveal>
-        {site.ctaVideoUrl ? (
-          <VideoEmbed url={site.ctaVideoUrl} poster={ctaThumb} title="Call-to-action video — Engage phase" />
-        ) : (
-          <div class="relative aspect-video overflow-hidden rounded-3xl border border-white/10">
-            <Image src={ctaThumb} alt="Thumbnail of our call-to-action video." widths={[640, 1280]} sizes="(min-width: 1024px) 600px, 100vw" class="size-full object-cover opacity-60" />
-            <div class="absolute inset-0 flex items-center justify-center bg-navy/40"><Todo>Video link — site.ctaVideoUrl</Todo></div>
+  <!-- Videos (cards whose file is missing are not shown) -->
+  {hasVideos && (
+    <section id="demo" class="container-page scroll-mt-24 pb-24 md:pb-32">
+      <SectionTitle eyebrow="Demo videos" title="Watch" accent="the avatars." lead="Every avatar is labelled “AI-generated” on every frame. Videos load only when you press play." />
+      <div class="grid gap-10 lg:grid-cols-2">
+        {demos.map((d) => <div data-reveal><DemoVideo demo={d} /></div>)}
+        {showCta && (
+          <div data-reveal>
+            <VideoEmbed url={site.ctaVideoUrl!} poster={ctaThumb} title="Call-to-action video — Engage phase" />
+            <h3 class="mt-4 font-display text-2xl">Call-to-action video</h3>
+            <p class="text-sm text-mist">Engage phase</p>
           </div>
         )}
-        <h3 class="mt-4 font-display text-2xl">Call-to-action video</h3>
-        <p class="text-sm text-mist">Engage phase</p>
       </div>
-      <div data-reveal>
-        {site.demoVideoUrl ? (
-          <VideoEmbed url={site.demoVideoUrl} poster={ctaThumb} title="Avatar demo video" />
-        ) : (
-          <div class="relative flex aspect-video flex-col items-center justify-center gap-4 overflow-hidden rounded-3xl border border-white/10 bg-night text-center">
-            <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgb(92_225_230/0.12),transparent_60%)]" aria-hidden="true"></div>
-            <span class="relative flex size-16 items-center justify-center rounded-full border border-gold/40 bg-gold/10 text-gold">
-              <svg viewBox="0 0 24 24" class="size-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-            </span>
-            <p class="relative font-label text-sm font-semibold tracking-[0.2em] text-ink uppercase">Locked</p>
-            <p class="relative max-w-xs text-sm text-mist">Unlocks with the Act phase, when the first avatar speaks.</p>
-          </div>
-        )}
-        <h3 class="mt-4 font-display text-2xl">Avatar demo</h3>
-        <p class="text-sm text-mist">Act phase</p>
+    </section>
+  )}
+
+  <!-- Metrics vs reference -->
+  <section id="metrics" class="scroll-mt-24 border-y border-white/6 bg-night/40 py-24 md:py-32">
+    <div class="container-page">
+      <SectionTitle eyebrow="Evaluation" title="Metrics" accent="vs reference." lead="Each module measured against a reference — a control, the phase-1 version or the raw output — and the final version." />
+      <MetricsVsReference />
+    </div>
+  </section>
+
+  <!-- Live call -->
+  <section id="live-call" class="container-page scroll-mt-24 py-24 md:py-32">
+    <SectionTitle eyebrow="AI Agent · live call" title="Where the time" accent="goes." />
+    <LiveCallBreakdown />
+    <div class="mt-16">
+      <SectionTitle eyebrow="Speed or accuracy" title="Fast for live answers," accent="precise for prepared clips." as="h3" />
+      <SpeedVsAccuracy />
+    </div>
+  </section>
+
+  <!-- Challenges & limits -->
+  <section id="limits" class="container-page scroll-mt-24 pb-24 md:pb-32">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+      <div>
+        <SectionTitle eyebrow="Challenges we solved" title="Two problems," accent="two fixes." class="!mb-8" />
+        <ul class="space-y-4">
+          {challenges.map((c) => (
+            <li class="glass p-6" data-reveal>
+              <p class="font-label text-xs font-bold tracking-widest text-gold uppercase">{c.id}</p>
+              <p class="mt-2 text-ink">{c.problem} <span class="text-gold" aria-hidden="true">→</span><span class="sr-only">, fixed with</span> {c.fix}</p>
+              <p class="mt-1 font-label text-lg font-bold text-cyan">{c.result}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <SectionTitle eyebrow="Limits" title="What it does" accent="not do yet." class="!mb-8" />
+        <ul class="grid gap-4 sm:grid-cols-2">
+          {limits.map((l) => (
+            <li class="rounded-[1.5rem] border border-coral/30 bg-coral/5 p-6" data-reveal>
+              <h3 class="font-display text-xl text-ink">{l.title}</h3>
+              <p class="mt-2 text-sm text-mist">{l.text}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   </section>
 
   <!-- Key figures -->
-  <section class="container-page py-24 md:py-32">
-    <SectionTitle eyebrow="Key figures" title="The project" accent="so far." />
-    <p class="eyebrow mb-4 !text-gold" data-reveal>Engage phase</p>
+  <section class="container-page pb-24 md:pb-32">
+    <SectionTitle eyebrow="Key figures" title="The project" accent="in numbers." />
+    <p class="eyebrow mb-4 !text-gold" data-reveal>Project &amp; Engage phase</p>
     <ul class="grid grid-cols-2 gap-4 md:grid-cols-5">
       {keyFigures.map((k) => (
         <li class="stat-card pt-12" data-reveal>
@@ -112,13 +148,42 @@ const investigateFigures = [
         </li>
       ))}
     </ul>
-    <a href="/cbl#investigate-report" class="mt-8 inline-flex items-center gap-2 font-label text-sm font-semibold text-cyan hover:text-ink" data-reveal>Read what the investigation revealed <Icon name="arrow-right" class="size-4" /></a>
+    <p class="eyebrow mt-12 mb-4 !text-coral" data-reveal>Act phase</p>
+    <ul class="grid grid-cols-2 gap-4 md:grid-cols-5">
+      {actFigures.map((k) => (
+        <li class="stat-card pt-12" data-reveal>
+          <p class="font-label text-4xl font-extrabold whitespace-nowrap text-coral md:text-[2.6rem]">{k.value}{k.suffix}</p>
+          <p class="mt-3 text-sm text-ink/85">{k.label}</p>
+        </li>
+      ))}
+    </ul>
+    <div class="mt-8 flex flex-wrap gap-x-8 gap-y-3" data-reveal>
+      <a href="/cbl#act-report" class="inline-flex items-center gap-2 font-label text-sm font-semibold text-cyan hover:text-ink">The Act phase <Icon name="arrow-right" class="size-4" /></a>
+      <a href="/methodology#pipeline" class="inline-flex items-center gap-2 font-label text-sm font-semibold text-cyan hover:text-ink">How the pipeline works <Icon name="arrow-right" class="size-4" /></a>
+      <a href="/cbl#investigate-report" class="inline-flex items-center gap-2 font-label text-sm font-semibold text-cyan hover:text-ink">What the investigation revealed <Icon name="arrow-right" class="size-4" /></a>
+    </div>
+  </section>
+
+  <!-- Next steps -->
+  <section class="container-page pb-24 md:pb-32">
+    <div class="glass p-8 md:p-12" data-reveal>
+      <p class="eyebrow mb-3">Next steps</p>
+      <h2 class="title-serif max-w-3xl text-3xl md:text-4xl">“{nextSteps.title}”</h2>
+      <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {nextSteps.agents.map((a) => (
+          <li class="rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+            <p class="font-label text-xs font-bold tracking-widest text-gold uppercase">{a.id}</p>
+            <p class="mt-2 font-display text-xl text-ink">{a.name}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
   </section>
 
   <!-- Promises -->
   <section class="on-cream py-24 md:py-32">
     <div class="container-page">
-      <SectionTitle eyebrow="What we are building towards" title="Three promises," accent="one demo." />
+      <SectionTitle eyebrow="What we built towards" title="Three promises," accent="one platform." />
       <Promises />
     </div>
   </section>

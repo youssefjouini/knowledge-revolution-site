@@ -15,7 +15,8 @@ import SectionTitle from '@/components/ui/SectionTitle.astro';
 import { site, homeStats } from '@/data/site';
 
 import bigIdea from '@/assets/images/engage/big-idea-knowledge-revolution.png';
-import ctaThumb from '@/assets/images/demo/call-to-action-video-thumbnail.jpg';
+import demoBg from '@/assets/images/blog/live-call-fast-precise-cover.jpg';
+import { demos, product } from '@/data/act';
 import esprit from '@/assets/images/logos/esprit-white.png';
 import iu from '@/assets/images/logos/iu-wordmark-cropped.png';
 
@@ -190,10 +191,11 @@ const pillars = [
     <div class="glass p-8 md:p-12" data-reveal>
       <div class="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <p class="eyebrow mb-3">Where we are</p>
-          <h2 class="title-serif text-3xl md:text-4xl">The challenge is set. <em>Now we investigate.</em></h2>
+          <p class="eyebrow mb-3">Where we are · project completed</p>
+          <h2 class="title-serif text-3xl md:text-4xl">Three phases. <em>One working platform.</em></h2>
+          <p class="mt-3 max-w-2xl text-mist">From a big idea to BEAI Studio: {product.summary.charAt(0).toLowerCase() + product.summary.slice(1)}</p>
         </div>
-        <div class="flex shrink-0 flex-wrap gap-3"><a href="/cbl#investigate-report" class="btn-gold">Investigate report <Icon name="arrow-right" class="size-4" /></a><a href="/cbl" class="btn-ghost">Our CBL journey</a></div>
+        <div class="flex shrink-0 flex-wrap gap-3"><a href="/cbl#act-report" class="btn-gold">The Act phase <Icon name="arrow-right" class="size-4" /></a><a href="/cbl" class="btn-ghost">Our CBL journey</a></div>
       </div>
       <CblProgress />
     </div>
@@ -223,7 +225,7 @@ const pillars = [
       <div class="relative grid items-center gap-10 lg:grid-cols-2">
         <div>
           <p class="eyebrow mb-4">Meet the team</p>
-          <h2 class="title-serif text-4xl md:text-6xl">Six minds. <em>One revolution.</em></h2>
+          <h2 class="title-serif text-4xl md:text-6xl">Five minds. <em>One revolution.</em></h2>
           <p class="lead mt-5">{site.team} — {site.teamLong}. {site.tagline}</p>
           <a href="/team" class="btn-gold mt-8">Meet FBAI's <Icon name="arrow-right" class="size-4" /></a>
         </div>
@@ -241,13 +243,16 @@ const pillars = [
 
   <!-- ============================== DEMO CTA ============================== -->
   <section class="relative isolate overflow-hidden py-24 md:py-32">
-    <Image src={ctaThumb} alt="" widths={[640, 1280]} sizes="100vw" class="absolute inset-0 -z-20 size-full object-cover opacity-30" />
+    <Image src={demoBg} alt="" widths={[640, 1280, 1920]} sizes="100vw" class="absolute inset-0 -z-20 size-full object-cover opacity-30" />
     <div class="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950 via-navy-950/85 to-navy-950/50"></div>
     <div class="container-page">
       <p class="eyebrow mb-4" data-reveal>Results & demo</p>
-      <h2 class="title-serif max-w-3xl text-4xl md:text-6xl" data-reveal>See the avatars <em>come to life.</em></h2>
-      <p class="lead mt-5 max-w-xl" data-reveal>Our call-to-action video, the avatar demo and the results of the project — updated as we move through Investigate and Act.</p>
-      <a href="/results" class="btn-gold mt-9" data-reveal><Icon name="play" class="size-4" /> Go to the demo</a>
+      <h2 class="title-serif max-w-3xl text-4xl md:text-6xl" data-reveal>The avatars, <em>alive.</em></h2>
+      <p class="lead mt-5 max-w-xl" data-reveal>Watch an avatar speak several languages and answer spoken questions in a live call — then see what we measured, and what it does not do yet.</p>
+      <div class="mt-9 flex flex-wrap gap-3" data-reveal>
+        <a href={demos.length ? '/results#demo' : '/results'} class="btn-gold"><Icon name="play" class="size-4" /> Watch the demos</a>
+        <a href="/methodology#pipeline" class="btn-ghost">How it works</a>
+      </div>
     </div>
   </section>
 

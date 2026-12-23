@@ -7,6 +7,7 @@
  */
 import { bigIdea, challenge, essentialQuestion, closingLine } from './site';
 import { guidingQuestions, activityCards, headline } from './investigate';
+import { product, needsDelivered, metricsVsReference } from './act';
 
 export const engage = {
   bigIdea,
@@ -41,11 +42,10 @@ export const investigate = {
 // The full report content of the Investigate tab is in src/components/features/InvestigateReport.astro
 // (data: src/data/investigate.ts).
 
+// The full content of the Act tab is in src/components/features/ActReport.astro
+// (data: src/data/act.ts ← ressources/act/data/pipeline.json). The short version below is a fallback.
 export const act = {
-  /** [TODO] The solution concept */
-  solution: null as string | null,
-  /** [TODO] Implementation steps */
-  implementation: [] as string[],
-  /** [TODO] How the solution is evaluated */
-  evaluation: [] as string[],
+  solution: product.summary as string | null,
+  implementation: needsDelivered.map((n) => `${n.id} ${n.title} — ${n.delivered}`),
+  evaluation: metricsVsReference.rows.map((r) => `${r.metric}: ${r.reference} % → ${r.final} %`),
 };

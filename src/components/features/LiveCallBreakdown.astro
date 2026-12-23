@@ -1,0 +1,51 @@
+---
+/**
+ * "Live call: where the time goes" — stacked bar of one complete answer of the AI Agent.
+ * Widths come from the middle of each time range (src/data/act.ts); only the slide's texts are shown.
+ */
+import { aiAgent, liveBreakdown } from '@/data/act';
+interface Props { showMetrics?: boolean }
+const { showMetrics = true } = Astro.props;
+
+const partColor = ['#5CE1E6', '#A57BFF', '#2FBF8A', '#FF9A5C', '#E8A93A'];
+const label = liveBreakdown.map((p) => `${p.part} ${p.time}${p.share ? ` (${p.share})` : ''}`).join(', ');
+---
+<div class="glass p-6 md:p-9" data-reveal>
+  <p class="mb-4 font-label text-[0.68rem] font-semibold tracking-[0.2em] text-mist uppercase">One complete answer, part by part</p>
+  <div class="flex h-12 overflow-hidden rounded-2xl" role="img" aria-label={`Time of one live answer: ${label}.`}>
+    {liveBreakdown.map((p, i) => (
+      <span class="live-seg flex items-center justify-center overflow-hidden font-label text-xs font-bold text-navy" style={`width:${p.width}%; background:${partColor[i]}; --i:${i}`} aria-hidden="true">
+        {p.share}
+      </span>
+    ))}
+  </div>
+  <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    {liveBreakdown.map((p, i) => (
+      <li class="flex gap-3">
+        <span class="mt-1.5 size-3 shrink-0 rounded-full" style={`background:${partColor[i]}`} aria-hidden="true"></span>
+        <span>
+          <span class="block text-sm text-ink">{p.part}</span>
+          <span class="block font-label text-lg font-bold text-ink">{p.time}{p.share && <span class="ml-1 text-sm font-semibold text-mist">· {p.share}</span>}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+</div>
+
+{showMetrics && (
+  <ul class="mt-6 grid gap-4 sm:grid-cols-3">
+    {aiAgent.metrics.map((m, i) => (
+      <li class="stat-card pt-12" data-reveal>
+        <p class:list={['font-label text-4xl font-extrabold', i === 2 ? 'text-mist' : 'text-cyan']}>{m.value}</p>
+        <p class="mt-2 text-sm text-ink/85">{m.label}</p>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .live-seg { transform-origin: left; animation: liveGrow 0.9s var(--ease-out-expo) both; animation-delay: calc(var(--i) * 0.12s); }
+    @keyframes liveGrow { from { transform: scaleX(0); } }
+  }
+</style>

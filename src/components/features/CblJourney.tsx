@@ -68,9 +68,11 @@ function Block({ label, title, children }: { label: string; title: string; child
   );
 }
 
-/** `investigate` = optional content passed from Astro (named slot) and shown in the Investigate tab. */
-export default function CblJourney({ data, investigate }: { data: CblData; investigate?: ReactNode }) {
-  const initial = TABS.find((t) => data.statuses[t] === 'current') ?? 'Engage';
+/** `investigate` / `act` = optional content passed from Astro (named slots), shown in their tab. */
+export default function CblJourney({ data, investigate, act }: { data: CblData; investigate?: ReactNode; act?: ReactNode }) {
+  // Opens on the phase in progress; once every phase is done, on the last one
+  const initial =
+    TABS.find((t) => data.statuses[t] === 'current') ?? [...TABS].reverse().find((t) => data.statuses[t] === 'done') ?? 'Engage';
   const [tab, setTab] = useState<(typeof TABS)[number]>(initial);
   const [engageStep, setEngageStep] = useState(0);
   const [treeKey, setTreeKey] = useState(0); // bumps on each click on Engage → replays the tree animation
@@ -259,10 +261,13 @@ export default function CblJourney({ data, investigate }: { data: CblData; inves
 
       {/* ACT — rendered only once the phase is unlocked */}
       {!isLocked('Act') && (
-      <div role="tabpanel" id="panel-Act" aria-labelledby="tab-Act" hidden={tab !== 'Act'} className="mt-10">
+      <div role="tabpanel" id="panel-Act" aria-labelledby="tab-Act" hidden={tab !== 'Act'} className="cbl-panel mt-10">
         <p className="title-serif text-3xl md:text-5xl">
           From solution <em>to impact.</em>
         </p>
+        {act ? (
+          <div className="mt-10">{act}</div>
+        ) : (
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           <Block label="01" title="Solution">
             {data.act.solution ? <p className="text-mist">{data.act.solution}</p> : <Todo>Solution concept</Todo>}
@@ -274,6 +279,7 @@ export default function CblJourney({ data, investigate }: { data: CblData; inves
             <ListOrTodo items={data.act.evaluation} todo="Evaluation" />
           </Block>
         </div>
+        )}
       </div>
       )}
     </div>
